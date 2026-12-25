@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import columnReducer from "./ColumnSlice";
+import columnReducer from "./columnSlice";
 
 export const store = configureStore({
   reducer: {

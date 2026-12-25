@@ -1,12 +1,12 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-type Column = {
+type ColumnType = {
   id: string;
   title: string;
 };
 
 type BoardState = {
-  columns: Column[];
+  columns: ColumnType[];
 };
 
 const initialState: BoardState = {
@@ -21,11 +21,20 @@ const columnSlice = createSlice({
   name: "board",
   initialState,
   reducers: {
-    columnAdded(state, action: PayloadAction<Column>) {
+    columnAdded(state, action: PayloadAction<ColumnType>) {
       state.columns.push(action.payload);
+    },
+    columnRenamed(state, action: PayloadAction<{ id: string; title: string }>) {
+      const column = state.columns.find(
+        (column) => column.id === action.payload.id,
+      );
+
+      if (column) {
+        column.title = action.payload.title;
+      }
     },
   },
 });
 
-export const { columnAdded } = columnSlice.actions;
+export const { columnAdded, columnRenamed } = columnSlice.actions;
 export default columnSlice.reducer;

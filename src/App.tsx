@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "./store";
-import { columnAdded } from "./ColumnSlice";
+import { columnAdded, columnRenamed } from "./columnSlice";
 
 export default function App() {
   const dispatch = useDispatch<AppDispatch>();
   const [isAddColumnOpen, setIsAddColumnOpen] = useState<boolean>(false);
+  const [isRenameColumnOpen, setIsRenameColumnOpen] = useState<boolean>(false);
+  const [selectedColumn, setSelectedColumn] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   function addColumn(title: string) {
     const trimmedTitle = title.trim();
@@ -20,9 +25,34 @@ export default function App() {
     setIsAddColumnOpen(false);
   }
 
+  function renameColumn(title: string) {
+    if (!selectedColumn) return;
+
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) return;
+
+    dispatch(
+      columnRenamed({
+        id: selectedColumn.id,
+        title: trimmedTitle,
+      }),
+    );
+
+    setIsRenameColumnOpen(false);
+    setSelectedColumn(null);
+  }
   return (
     <div>
-      <Columns />
+      <Columns
+        setIsRenameColumnOpen={setIsRenameColumnOpen}
+        setSelectedColumn={setSelectedColumn}
+      />
+      {isRenameColumnOpen && (
+        <RenameColumnPopup
+          onRenameColumn={renameColumn}
+          setIsRenameColumnOpen={setIsRenameColumnOpen}
+        />
+      )}
       {isAddColumnOpen && (
         <AddColumnPopup
           onAddColumn={addColumn}
@@ -34,9 +64,20 @@ export default function App() {
   );
 }
 
-function Columns() {
+function Columns({
+  setIsRenameColumnOpen,
+  setSelectedColumn,
+}: {
+  setIsRenameColumnOpen: (value: boolean) => void;
+  setSelectedColumn: (column: { id: string; title: string }) => void;
+}) {
   const columns = useSelector((state: RootState) => state.board.columns);
   const [isDropdownMenuOpen, setIsDropdownMenuOpen] = useState<boolean>(false);
+
+  function onRenameColumn(column: { id: string; title: string }) {
+    setIsRenameColumnOpen(true);
+    setSelectedColumn(column);
+  }
 
   return (
     <div>
@@ -46,8 +87,8 @@ function Columns() {
           <button onClick={() => setIsDropdownMenuOpen(true)}>...</button>
           {isDropdownMenuOpen && (
             <div>
-              <button onClick={() => onRenameColumn(column.id)}>Rename</button>
-              <button onClick={() => onDeleteColumn(column.id)}>Delete</button>
+              <button onClick={() => onRenameColumn(column)}>Rename</button>
+              <button>Delete</button>
             </div>
           )}
         </div>
@@ -56,12 +97,23 @@ function Columns() {
   );
 }
 
-function RenameColumnPopup() {
+function RenameColumnPopup({
+  onRenameColumn,
+  setIsRenameColumnOpen,
+}: {
+  onRenameColumn: (title: string) => void;
+  setIsRenameColumnOpen: (value: boolean) => void;
+}) {
+  const [title, setTitle] = useState<string>("");
+
   return (
     <div>
-      <button>X</button>
-      <input></input>
-      <button>Okay</button>
+      <button onClick={() => setIsRenameColumnOpen(false)}>X</button>
+      <input
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="What should be the column title ... "
+      />
+      <button onClick={() => onRenameColumn(title)}>Okay</button>
     </div>
   );
 }
