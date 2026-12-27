@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
-import columnReducer from "./columnSlice";
+import columnsReducer from "./columnSlice";
+import tasksReducer from "./taskSlice";
 
 export const store = configureStore({
   reducer: {
-    board: columnReducer,
+    columns: columnsReducer,
+    tasks: tasksReducer,
   },
 });
 
